@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belmont Park | Dec 5, 2026 | Longshot Formula v2</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161b22;
+    --card: #1c2330;
+    --border: #2d3748;
+    --accent: #e8b84b;
+    --accent2: #4fc3f7;
+    --green: #48bb78;
+    --red: #f56565;
+    --muted: #718096;
+    --text: #e2e8f0;
+    --skip: #4a5568;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  header { background: linear-gradient(135deg, #1a1f2e 0%, #0d1117 100%); border-bottom: 2px solid var(--accent); padding: 24px 20px; text-align: center; }
+  header h1 { font-size: 1.8rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; }
+  header p { color: var(--muted); margin-top: 6px; font-size: 0.9rem; }
+  .badge { display: inline-block; background: var(--accent); color: #000; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin: 4px 3px; text-transform: uppercase; letter-spacing: 1px; }
+  .badge.blue { background: var(--accent2); }
+  .badge.green { background: var(--green); }
+
+  .budget-banner { background: var(--card); border: 1px solid var(--accent); border-radius: 10px; max-width: 700px; margin: 20px auto; padding: 16px 20px; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px; }
+  .budget-item { text-align: center; }
+  .budget-item .num { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  .budget-item .lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .tabs { display: flex; overflow-x: auto; gap: 4px; padding: 16px 20px 0; max-width: 960px; margin: 0 auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 10px 16px; border-radius: 8px 8px 0 0; cursor: pointer; white-space: nowrap; font-size: 0.82rem; font-weight: 600; transition: all 0.2s; border-bottom: none; }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active { background: var(--card); color: var(--accent); border-color: var(--accent); }
+  .tab-btn .key-tag { background: var(--accent); color: #000; font-size: 0.65rem; padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
+  .tab-btn .action-tag { background: var(--muted); color: #000; font-size: 0.65rem; padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
+
+  .content { max-width: 960px; margin: 0 auto; padding: 0 20px 40px; }
+  .race-panel { display: none; background: var(--card); border: 1px solid var(--border); border-top: 2px solid var(--accent); border-radius: 0 8px 8px 8px; padding: 24px; }
+  .race-panel.active { display: block; }
+
+  .race-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .race-title { font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+  .race-meta { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+  .race-type { font-size: 0.75rem; padding: 4px 10px; border-radius: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .race-type.key { background: var(--accent); color: #000; }
+  .race-type.action { background: var(--muted); color: #000; }
+  .race-type.skip { background: var(--red); color: #fff; }
+
+  .field-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-bottom: 24px; }
+  th { background: #0d1117; color: var(--muted); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 10px; border-bottom: 1px solid #232c3b; }
+  tr:last-child td { border-bottom: none; }
+  tr.pick td { background: rgba(232, 184, 75, 0.07); }
+  tr.pick td:first-child { border-left: 3px solid var(--accent); }
+  tr.skip td { color: var(--skip); }
+  .odds { font-weight: 700; }
+  tr.pick .odds { color: var(--green); }
+  tr.skip .odds { color: var(--skip); }
+  .signal { font-size: 0.75rem; }
+  .skip-reason { font-size: 0.72rem; color: var(--red); font-style: italic; }
+  .star { color: var(--accent); margin-right: 4px; }
+
+  .score-cell { min-width: 100px; }
+  .score-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .score-bar { height: 6px; border-radius: 3px; background: var(--border); flex: 1; }
+  .score-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+  .score-num { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+
+  .bet-section { margin-top: 4px; }
+  .bet-section h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent2); margin-bottom: 12px; font-weight: 700; }
+  .bet-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+  .bet-card { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; min-width: 220px; flex: 1; }
+  .bet-card.featured { border-color: var(--accent); background: rgba(232,184,75,0.05); }
+  .bet-type { font-size: 0.7rem; color: var(--accent2); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .bet-horses { font-size: 1rem; font-weight: 700; color: var(--text); margin: 6px 0 4px; }
+  .bet-window { font-size: 0.8rem; color: var(--muted); font-style: italic; margin-bottom: 8px; }
+  .bet-stake { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); }
+  .stake-amt { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+  .stake-lbl { font-size: 0.72rem; color: var(--muted); text-align: right; }
+
+  .analysis { background: #0d1117; border-left: 3px solid var(--accent2); border-radius: 0 6px 6px 0; padding: 12px 14px; margin: 16px 0; font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .analysis strong { color: var(--text); }
+
+  .summary-section { background: var(--card); border: 1px solid var(--accent); border-radius: 10px; max-width: 960px; margin: 20px auto; padding: 24px; }
+  .summary-section h2 { color: var(--accent); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px; }
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .cheat-row { background: #0d1117; border-radius: 6px; padding: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .cheat-row.key-row { border: 1px solid var(--accent); }
+  .cheat-row.skip-row { border: 1px solid var(--skip); }
+  .cheat-race { font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; min-width: 60px; }
+  .cheat-bet { font-size: 0.82rem; color: var(--text); flex: 1; }
+  .cheat-amt { font-size: 0.9rem; font-weight: 700; color: var(--green); white-space: nowrap; }
+  .total-row { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; display: flex; justify-content: space-between; font-weight: 700; }
+  .total-row .lbl { color: var(--muted); font-size: 0.85rem; }
+  .total-row .amt { color: var(--accent); font-size: 1.1rem; }
+
+  .pool-note { background: rgba(79,195,247,0.07); border: 1px solid var(--accent2); border-radius: 8px; padding: 12px 16px; max-width: 960px; margin: 0 auto 16px; font-size: 0.82rem; color: var(--accent2); }
+  .pool-note strong { color: var(--text); }
+
+  .formula-ref { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; max-width: 960px; margin: 10px auto 30px; padding: 16px 20px; font-size: 0.8rem; color: var(--muted); }
+  .formula-ref h4 { color: var(--accent2); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .formula-components { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fc { background: #0d1117; border-radius: 4px; padding: 4px 10px; }
+  .fc span { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏇 Belmont Park — Longshot Formula v2</h1>
+  <p>Saturday, December 5, 2026 &nbsp;|&nbsp; Races 4–9 &nbsp;|&nbsp; Graded Stakes Day</p>
+  <div style="margin-top:10px;">
+    <span class="badge">No chalk on top</span>
+    <span class="badge blue">Exotics only</span>
+    <span class="badge green">Graded stakes key races</span>
+  </div>
+</header>
+
+<div class="budget-banner">
+  <div class="budget-item"><div class="num">$120</div><div class="lbl">Total Budget</div></div>
+  <div class="budget-item"><div class="num">2</div><div class="lbl">Key Races</div></div>
+  <div class="budget-item"><div class="num">R6 + R9</div><div class="lbl">Heavy Money</div></div>
+  <div class="budget-item"><div class="num">Graded</div><div class="lbl">Stakes Only Keys</div></div>
+</div>
+
+<div class="pool-note">
+  <strong>Pool Strategy:</strong> Key races are R6 Elite Power G3 and R9 Cigar Mile G2 — both graded stakes drawing maximum handle. Bigger pools = bigger exotic payouts when longshots hit. The MSW maiden (R5) runs in a thinner pool; small action only.
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="show('r4',this)">R4 Demoiselle G2 <span class="action-tag">$10</span></button>
+  <button class="tab-btn" onclick="show('r5',this)">R5 MSW <span class="action-tag">$10</span></button>
+  <button class="tab-btn" onclick="show('r6',this)">R6 Elite Power G3 <span class="key-tag">KEY $45</span></button>
+  <button class="tab-btn" onclick="show('r7',this)">R7 Brooklyn G2 <span class="action-tag">$15</span></button>
+  <button class="tab-btn" onclick="show('r8',this)">R8 Remsen G2 <span class="action-tag">$15</span></button>
+  <button class="tab-btn" onclick="show('r9',this)">R9 Cigar Mile G2 <span class="key-tag">KEY $25</span></button>
+</div>
+
+<div class="content">
+
+<!-- ============ RACE 4 ============ -->
+<div id="r4" class="race-panel active">
+  <div class="race-header">
+    <div>
+      <div class="race-title">R4 · Demoiselle Stakes (G2)</div>
+      <div class="race-meta">1:08 PM · 1⅛m Dirt · Fillies 2YO · 6 horses</div>
+    </div>
+    <div class="race-type action">Action — $10</div>
+  </div>
+
+  <p class="field-label">Full Field</p>
+  <table>
+    <thead><tr><th>PP</th><th>Horse</th><th>Trainer</th><th>Jockey</th><th>ML Odds</th><th>Signal</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr class="skip">
+        <td>6</td><td>Forever Carina</td><td>C. Brown</td><td>Prat</td>
+        <td class="odds">2/1</td><td class="signal"><span class="skip-reason">❌ SKIP — 2/1 chalk</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>2</td><td>Mioruilt</td><td>C. Brown</td><td>Franco</td>
+        <td class="odds">9/5</td><td class="signal"><span class="skip-reason">❌ SKIP — 9/5 chalk</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>4</td><td>Flightress</td><td>McGaughey</td><td>Zayas</td>
+        <td class="odds">3/1</td><td class="signal"><span class="skip-reason">❌ SKIP — 3/1 near-chalk</span></td><td>—</td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>1</td><td><strong>I'm With Her</strong></td><td>Barrera</td><td>Carmouche</td>
+        <td class="odds">15/1</td><td class="signal">Pool scarcity + 15/1 price</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:72%"></div></div><span class="score-num">7.2</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>3</td><td><strong>Whitten Way</strong></td><td>Capuano</td><td>Lopez</td>
+        <td class="odds">6/1</td><td class="signal">Live price, Capuano angle</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:62%"></div></div><span class="score-num">6.2</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>5</td><td><strong>Podkova</strong></td><td>Attard</td><td>Dylan Davis</td>
+        <td class="odds">6/1</td><td class="signal">Attard ships with intent</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:60%"></div></div><span class="score-num">6.0</span></div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="analysis">
+    <strong>Read:</strong> 6-horse field → exacta only per formula. Chad Brown owns the top two at 9/5 and 2/1 — both filtered. I'm With Her at 15/1 is the pure longshot play under Carmouche. Grade 2 field means decent pool action. Light spend.
+  </div>
+
+  <div class="bet-section">
+    <h3>🎯 Bet Card</h3>
+    <div class="bet-cards">
+      <div class="bet-card">
+        <div class="bet-type">Exacta Box</div>
+        <div class="bet-horses">#1 / #3 / #5</div>
+        <div class="bet-window">Tell window: "Exacta box 1-3-5, $1"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$6</div>
+          <div class="stake-lbl">$1 × 6 combos</div>
+        </div>
+      </div>
+      <div class="bet-card">
+        <div class="bet-type">Exacta Box — Longshot Focus</div>
+        <div class="bet-horses">#1 / #3</div>
+        <div class="bet-window">Tell window: "Exacta box 1-3, $2"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$4</div>
+          <div class="stake-lbl">15/1 + 6/1<br>$2 × 2 combos</div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">Race 4 total: $10</p>
+  </div>
+</div>
+
+<!-- ============ RACE 5 ============ -->
+<div id="r5" class="race-panel">
+  <div class="race-header">
+    <div>
+      <div class="race-title">R5 · Maiden Special Weight</div>
+      <div class="race-meta">1:38 PM · 6½f Dirt · 2YO · 12 starters</div>
+    </div>
+    <div class="race-type action">Small Action — $10 · Thin Pool</div>
+  </div>
+
+  <p class="field-label">Full Field</p>
+  <table>
+    <thead><tr><th>PP</th><th>Horse</th><th>Trainer</th><th>Jockey</th><th>ML Odds</th><th>Signal</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr class="skip">
+        <td>11</td><td>City of Fury</td><td>Weaver</td><td>Prat</td>
+        <td class="odds">7/2</td><td class="signal"><span class="skip-reason">❌ SKIP on top — chalk underneath only</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>2</td><td>Just You Baby</td><td>Abreu</td><td>Franco</td>
+        <td class="odds">4/1</td><td class="signal"><span class="skip-reason">❌ SKIP — 4/1 short price</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>4</td><td>Key Factor</td><td>Green</td><td>Carmouche</td>
+        <td class="odds">9/2</td><td class="signal"><span class="skip-reason">❌ SKIP — 9/2 short price</span></td><td>—</td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>6</td><td><strong>Threejoesinarow</strong></td><td>Donk</td><td>Velazquez</td>
+        <td class="odds">12/1</td><td class="signal">Donk + JRV = live 12/1 combo</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:81%"></div></div><span class="score-num">8.1</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>3</td><td><strong>Bankers Buzz</strong></td><td>Duggan</td><td>Lezcano</td>
+        <td class="odds">15/1</td><td class="signal">Pool scarcity play</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:77%"></div></div><span class="score-num">7.7</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>9</td><td><strong>Defrost</strong></td><td>Brisset</td><td>Zayas</td>
+        <td class="odds">12/1</td><td class="signal">Brisset first-off layoff angle</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:74%"></div></div><span class="score-num">7.4</span></div></td>
+      </tr>
+      <tr class="skip"><td>1</td><td>God of Fire</td><td>Maker</td><td>Ruiz</td><td class="odds">8/1</td><td class="signal">Lukewarm barn</td><td>—</td></tr>
+      <tr class="skip"><td>5</td><td>Sutter's Mill</td><td>Lugovich</td><td>Maragh</td><td class="odds">15/1</td><td class="signal">Barn cold</td><td>—</td></tr>
+      <tr class="skip"><td>7</td><td>Clairboyant</td><td>Danner</td><td>Marin</td><td class="odds">15/1</td><td class="signal">First-time starter, risk</td><td>—</td></tr>
+      <tr class="skip"><td>8</td><td>Giovanni</td><td>Summers</td><td>Rivera</td><td class="odds">8/1</td><td class="signal">No edge</td><td>—</td></tr>
+      <tr class="skip"><td>10</td><td>B H Banker</td><td>Barker</td><td>Bowen</td><td class="odds">20/1</td><td class="signal">Too thin</td><td>—</td></tr>
+      <tr class="skip"><td>12</td><td>Dominicgofriskem</td><td>Bartkowski</td><td>Dylan Davis</td><td class="odds">12/1</td><td class="signal">No edge</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="analysis">
+    <strong>Read:</strong> Non-graded maiden runs in a thin pool — exotic payouts won't be as large as the graded stakes. Small action only. <strong>Threejoesinarow (#6)</strong> is still the best play: Donk + JRV at 12/1 is a live combo. Minimum bet, save firepower for R6 and R9.
+  </div>
+
+  <div class="bet-section">
+    <h3>🎯 Bet Card — Small Action Only</h3>
+    <div class="bet-cards">
+      <div class="bet-card">
+        <div class="bet-type">Trifecta Box</div>
+        <div class="bet-horses">#3 / #6 / #9</div>
+        <div class="bet-window">Tell window: "Trifecta box 3-6-9, $1"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$6</div>
+          <div class="stake-lbl">$1 × 6 combos<br>Longshots only</div>
+        </div>
+      </div>
+      <div class="bet-card">
+        <div class="bet-type">Exacta Box</div>
+        <div class="bet-horses">#6 / #3</div>
+        <div class="bet-window">Tell window: "Exacta box 3-6, $2"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$4</div>
+          <div class="stake-lbl">Top two plays<br>$2 × 2 combos</div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">Race 5 total: $10 — thin pool, stay small</p>
+  </div>
+</div>
+
+<!-- ============ RACE 6 ============ -->
+<div id="r6" class="race-panel">
+  <div class="race-header">
+    <div>
+      <div class="race-title">R6 · Elite Power Stakes (G3)</div>
+      <div class="race-meta">2:08 PM · 6f Dirt · 3YO+ · 8 horses</div>
+    </div>
+    <div class="race-type key">🔑 KEY RACE — $45</div>
+  </div>
+
+  <p class="field-label">Full Field</p>
+  <table>
+    <thead><tr><th>PP</th><th>Horse</th><th>Trainer</th><th>Jockey</th><th>ML Odds</th><th>Signal</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr class="skip">
+        <td>5</td><td>Senior Officer</td><td>Cox</td><td>Franco</td>
+        <td class="odds">2/1</td><td class="signal"><span class="skip-reason">❌ SKIP on top — chalk underneath only</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>7</td><td>Commuted</td><td>Rice</td><td>Prat</td>
+        <td class="odds">7/2</td><td class="signal"><span class="skip-reason">❌ SKIP — 7/2 near-chalk</span></td><td>—</td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>4</td><td><strong>Acoustic Ave</strong></td><td>Rice</td><td>Lezcano</td>
+        <td class="odds">12/1</td><td class="signal">Rice doubles — barn-mate ignored at 12/1</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:84%"></div></div><span class="score-num">8.4</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>2</td><td><strong>Paradise Valley</strong></td><td>Kantarmaci</td><td>Marin</td>
+        <td class="odds">10/1</td><td class="signal">Pool scarcity, overlooked</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:79%"></div></div><span class="score-num">7.9</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>8</td><td><strong>Gate to Wire</strong></td><td>Pletcher</td><td>Velazquez</td>
+        <td class="odds">6/1</td><td class="signal">Pletcher/JRV at 6/1 in G3 = value</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:73%"></div></div><span class="score-num">7.3</span></div></td>
+      </tr>
+      <tr class="skip"><td>1</td><td>Mika</td><td>Allard</td><td>Lopez</td><td class="odds">6/1</td><td class="signal">Secondary pick</td><td>—</td></tr>
+      <tr class="skip"><td>3</td><td>Buccherino</td><td>A. Velazquez</td><td>E. Ruiz</td><td class="odds">6/1</td><td class="signal">Modest trainer</td><td>—</td></tr>
+      <tr class="skip"><td>6</td><td>Quint's Brew</td><td>Allard</td><td>Boyce</td><td class="odds">5/1</td><td class="signal">Slight chalk</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="analysis">
+    <strong>Read:</strong> Grade 3 sprint draws real handle — this is where your exotic dollars work hardest. <strong>Acoustic Ave (#4, 12/1)</strong> is the standout angle: Linda Rice doubled up, Commuted (7/2) pulls all the market money, Acoustic Ave with Lezcano gets ignored at 12/1 despite identical preparation. <strong>Paradise Valley (#2, 10/1)</strong> is a pool scarcity play in a well-bet field. <strong>Gate to Wire (#8, 6/1)</strong> gives you Pletcher/JRV — that combination at 6/1 in a Grade 3 signals real intent. Senior Officer (2/1) goes in the superfecta underneath only.
+  </div>
+
+  <div class="bet-section">
+    <h3>🎯 Bet Card — KEY RACE</h3>
+    <div class="bet-cards">
+      <div class="bet-card featured">
+        <div class="bet-type">Trifecta Box</div>
+        <div class="bet-horses">#2 / #4 / #8</div>
+        <div class="bet-window">Tell window: "Trifecta box 2-4-8, $4"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$24</div>
+          <div class="stake-lbl">$4 × 6 combos<br>Pure longshots</div>
+        </div>
+      </div>
+      <div class="bet-card featured">
+        <div class="bet-type">Superfecta Part-Wheel</div>
+        <div class="bet-horses">#4 on top / #2,8,5 under</div>
+        <div class="bet-window">Tell window: "Superfecta 4 with 2,8,5 with 2,8,5 with 2,8,5, $1"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$18</div>
+          <div class="stake-lbl">Acoustic Ave on top<br>Chalk #5 in 2nd–4th</div>
+        </div>
+      </div>
+      <div class="bet-card">
+        <div class="bet-type">Trifecta Part-Wheel</div>
+        <div class="bet-horses">#4 on top / #2,8,5 under</div>
+        <div class="bet-window">Tell window: "Trifecta 4 with 2,8,5 with 2,8,5, $1"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$3</div>
+          <div class="stake-lbl">#4 keyed on top<br>$1 × 6 combos</div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">Race 6 total: $45</p>
+  </div>
+</div>
+
+<!-- ============ RACE 7 ============ -->
+<div id="r7" class="race-panel">
+  <div class="race-header">
+    <div>
+      <div class="race-title">R7 · Brooklyn Stakes (G2)</div>
+      <div class="race-meta">2:38 PM · 1½m Dirt · 3YO+ · 9 horses</div>
+    </div>
+    <div class="race-type action">Action — $15</div>
+  </div>
+
+  <p class="field-label">Full Field</p>
+  <table>
+    <thead><tr><th>PP</th><th>Horse</th><th>Trainer</th><th>Jockey</th><th>ML Odds</th><th>Signal</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr class="skip">
+        <td>3</td><td>Parchment Party</td><td>Mott</td><td>Velazquez</td>
+        <td class="odds">2/1</td><td class="signal"><span class="skip-reason">❌ SKIP on top — 2/1 chalk, underneath only</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>6</td><td>San Siro</td><td>Walsh</td><td>Prat</td>
+        <td class="odds">3/1</td><td class="signal"><span class="skip-reason">❌ SKIP — 3/1 near-chalk</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>1</td><td>Yo Daddy</td><td>Rice</td><td>Lezcano</td>
+        <td class="odds">9/2</td><td class="signal"><span class="skip-reason">❌ SKIP — 9/2 short</span></td><td>—</td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>5</td><td><strong>Interceptor</strong></td><td>Maker</td><td>Carmouche</td>
+        <td class="odds">10/1</td><td class="signal">Maker ships live at 10/1</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:75%"></div></div><span class="score-num">7.5</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>4</td><td><strong>Sfumato</strong></td><td>Mott</td><td>Dylan Davis</td>
+        <td class="odds">30/1</td><td class="signal">Mott doubles — Sfumato gets zero market respect</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:70%"></div></div><span class="score-num">7.0</span></div></td>
+      </tr>
+      <tr class="skip"><td>2</td><td>Georgia Magic</td><td>Schauer</td><td>Franco</td><td class="odds">6/1</td><td class="signal">Borderline</td><td>—</td></tr>
+      <tr class="skip"><td>7</td><td>Cool Intentions</td><td>Delgado</td><td>Lopez</td><td class="odds">10/1</td><td class="signal">Modest trainer</td><td>—</td></tr>
+      <tr class="skip"><td>8</td><td>Hill Road</td><td>Beckman</td><td>Zayas</td><td class="odds">6/1</td><td class="signal">No edge</td><td>—</td></tr>
+      <tr class="skip"><td>9</td><td>Frizzante</td><td>Ferraro</td><td>Pena</td><td class="odds">30/1</td><td class="signal">Too thin</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="analysis">
+    <strong>Read:</strong> Grade 2 route with real handle. Mott doubles — Parchment Party (2/1) draws all chalk money, leaving <strong>Sfumato (#4, 30/1)</strong> ignored despite identical Mott preparation. Dylan Davis pick-up is sharp. <strong>Interceptor (#5, 10/1)</strong> is the grounded longshot under Maker/Carmouche. Use Parchment Party underneath in the trifecta.
+  </div>
+
+  <div class="bet-section">
+    <h3>🎯 Bet Card</h3>
+    <div class="bet-cards">
+      <div class="bet-card">
+        <div class="bet-type">Trifecta Box</div>
+        <div class="bet-horses">#4 / #5 / #3</div>
+        <div class="bet-window">Tell window: "Trifecta box 3-4-5, $2"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$12</div>
+          <div class="stake-lbl">Chalk #3 underneath<br>$2 × 6 combos</div>
+        </div>
+      </div>
+      <div class="bet-card">
+        <div class="bet-type">Exacta Box</div>
+        <div class="bet-horses">#4 / #5</div>
+        <div class="bet-window">Tell window: "Exacta box 4-5, $1"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$3</div>
+          <div class="stake-lbl">30/1 + 10/1<br>$1 × 2 combos</div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">Race 7 total: $15</p>
+  </div>
+</div>
+
+<!-- ============ RACE 8 ============ -->
+<div id="r8" class="race-panel">
+  <div class="race-header">
+    <div>
+      <div class="race-title">R8 · Remsen Stakes (G2)</div>
+      <div class="race-meta">3:09 PM · 1⅛m Dirt · 2YO · 8 horses</div>
+    </div>
+    <div class="race-type action">Action — $15</div>
+  </div>
+
+  <p class="field-label">Full Field</p>
+  <table>
+    <thead><tr><th>PP</th><th>Horse</th><th>Trainer</th><th>Jockey</th><th>ML Odds</th><th>Signal</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr class="skip">
+        <td>8</td><td>Nevada</td><td>C. Brown</td><td>Prat</td>
+        <td class="odds">8/5</td><td class="signal"><span class="skip-reason">❌ SKIP — 8/5 chalk</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>6</td><td>Scramjet</td><td>Rice</td><td>Carmouche</td>
+        <td class="odds">5/2</td><td class="signal"><span class="skip-reason">❌ SKIP — 5/2 near-chalk</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>5</td><td>Election Hero</td><td>C. Brown</td><td>Franco</td>
+        <td class="odds">3/1</td><td class="signal"><span class="skip-reason">❌ SKIP — 3/1 near-chalk</span></td><td>—</td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>1</td><td><strong>Live</strong></td><td>Pletcher</td><td>Velazquez</td>
+        <td class="odds">8/1</td><td class="signal">Pletcher/JRV at 8/1 in G2 = value</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:78%"></div></div><span class="score-num">7.8</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>3</td><td><strong>Okarito</strong></td><td>Harty</td><td>Dylan Davis</td>
+        <td class="odds">15/1</td><td class="signal">Harty ships live, 15/1 pool play</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:72%"></div></div><span class="score-num">7.2</span></div></td>
+      </tr>
+      <tr class="skip"><td>4</td><td>Covered Option</td><td>Bartkowski</td><td>Fresu</td><td class="odds">8/1</td><td class="signal">Unknown jock</td><td>—</td></tr>
+      <tr class="skip"><td>7</td><td>Alborz</td><td>Delgado</td><td>Lopez</td><td class="odds">20/1</td><td class="signal">Too thin</td><td>—</td></tr>
+      <tr class="skip"><td>2</td><td>Papa Vegas</td><td>Arriaga</td><td>Bowen</td><td class="odds">30/1</td><td class="signal">Too thin</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="analysis">
+    <strong>Read:</strong> Chad Brown owns this at 8/5 and 3/1 — both filtered. <strong>Live (#1, 8/1)</strong> under Pletcher/JRV is genuine value — that combination at 8/1 in a Grade 2 is unusual and signals live intent. <strong>Okarito (#3, 15/1)</strong> with Harty is the pool scarcity play. Moderate action ahead of the R9 key race.
+  </div>
+
+  <div class="bet-section">
+    <h3>🎯 Bet Card</h3>
+    <div class="bet-cards">
+      <div class="bet-card">
+        <div class="bet-type">Trifecta Part-Wheel</div>
+        <div class="bet-horses">#1 on top / #3,8 under</div>
+        <div class="bet-window">Tell window: "Trifecta 1 with 3,8 with 3,8, $2"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$8</div>
+          <div class="stake-lbl">#1 keyed on top<br>Nevada #8 underneath</div>
+        </div>
+      </div>
+      <div class="bet-card">
+        <div class="bet-type">Exacta Box</div>
+        <div class="bet-horses">#1 / #3</div>
+        <div class="bet-window">Tell window: "Exacta box 1-3, $3"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$6</div>
+          <div class="stake-lbl">$3 × 2 combos<br>8/1 + 15/1</div>
+        </div>
+      </div>
+      <div class="bet-card">
+        <div class="bet-type">Exacta Box — Chalk Cover</div>
+        <div class="bet-horses">#1 / #8</div>
+        <div class="bet-window">Tell window: "Exacta box 1-8, $1"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$1</div><div class="stake-lbl">If Nevada runs up</div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">Race 8 total: $15</p>
+  </div>
+</div>
+
+<!-- ============ RACE 9 ============ -->
+<div id="r9" class="race-panel">
+  <div class="race-header">
+    <div>
+      <div class="race-title">R9 · Cigar Mile (G2)</div>
+      <div class="race-meta">3:40 PM · 1m Dirt · 3YO+ · 8 horses · Maximum Handle</div>
+    </div>
+    <div class="race-type key">🔑 KEY RACE — $25</div>
+  </div>
+
+  <p class="field-label">Full Field</p>
+  <table>
+    <thead><tr><th>PP</th><th>Horse</th><th>Trainer</th><th>Jockey</th><th>ML Odds</th><th>Signal</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr class="skip">
+        <td>8</td><td>Disco Time</td><td>Cox</td><td>Franco</td>
+        <td class="odds">2/1</td><td class="signal"><span class="skip-reason">❌ SKIP on top — 2/1 chalk, underneath only</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>6</td><td>Pentathlon</td><td>McGaughey</td><td>Lopez</td>
+        <td class="odds">5/2</td><td class="signal"><span class="skip-reason">❌ SKIP on top — 5/2 near-chalk, underneath only</span></td><td>—</td>
+      </tr>
+      <tr class="skip">
+        <td>5</td><td>East Avenue</td><td>Walsh</td><td>Prat</td>
+        <td class="odds">3/1</td><td class="signal"><span class="skip-reason">❌ SKIP on top — 3/1 near-chalk</span></td><td>—</td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>1</td><td><strong>Arrowthegreat</strong></td><td>Blacker</td><td>Zayas</td>
+        <td class="odds">10/1</td><td class="signal">Small barn, 10/1 value with Zayas in deep G2 pool</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:74%"></div></div><span class="score-num">7.4</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>7</td><td><strong>Captain Cook</strong></td><td>Pletcher</td><td>Velazquez</td>
+        <td class="odds">5/1</td><td class="signal">Pletcher/JRV in Cigar Mile = live; 5/1 acceptable in key race</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:68%"></div></div><span class="score-num">6.8</span></div></td>
+      </tr>
+      <tr class="pick">
+        <td><span class="star">★</span>4</td><td><strong>Filoso</strong></td><td>Summers</td><td>Carmouche</td>
+        <td class="odds">12/1</td><td class="signal">Pool scarcity; Carmouche fires cold at price</td>
+        <td class="score-cell"><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill" style="width:63%"></div></div><span class="score-num">6.3</span></div></td>
+      </tr>
+      <tr class="skip"><td>3</td><td>Giocoso</td><td>Desormeaux</td><td>Lezcano</td><td class="odds">20/1</td><td class="signal">Too thin</td><td>—</td></tr>
+      <tr class="skip"><td>2</td><td>Mo Koko</td><td>Terranova</td><td>Marin</td><td class="odds">30/1</td><td class="signal">Too thin</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="analysis">
+    <strong>Read:</strong> The Cigar Mile is the highest-handle race of the day — this is where big exotic pools build. The top three in the market are filtered off the top. <strong>Arrowthegreat (#1, 10/1)</strong> is the standout value: Zayas riding for a small barn at 10/1 in a Grade 2 is a classic overlooked play. <strong>Captain Cook (#7, 5/1)</strong> gets a slight chalk exception here — Pletcher/JRV in the Cigar Mile is too hard to fade in a key race, and 5/1 gives decent payout. <strong>Filoso (#4, 12/1)</strong> with Carmouche adds pool scarcity depth. Disco Time (2/1) goes underneath in the superfecta only.
+  </div>
+
+  <div class="bet-section">
+    <h3>🎯 Bet Card — KEY RACE · Biggest Pool of the Day</h3>
+    <div class="bet-cards">
+      <div class="bet-card featured">
+        <div class="bet-type">Trifecta Box</div>
+        <div class="bet-horses">#1 / #4 / #7</div>
+        <div class="bet-window">Tell window: "Trifecta box 1-4-7, $3"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$18</div>
+          <div class="stake-lbl">$3 × 6 combos<br>Longshots only</div>
+        </div>
+      </div>
+      <div class="bet-card featured">
+        <div class="bet-type">Superfecta Part-Wheel</div>
+        <div class="bet-horses">#1 on top / #4,7,8 under</div>
+        <div class="bet-window">Tell window: "Superfecta 1 with 4,7,8 with 4,7,8 with 4,7,8, $1"</div>
+        <div class="bet-stake">
+          <div class="stake-amt">$7</div>
+          <div class="stake-lbl">Arrowthegreat on top<br>Chalk #8 in 2nd–4th</div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">Race 9 total: $25 — maximum pool, go for the payout</p>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- DAY SUMMARY -->
+<div class="summary-section">
+  <h2>📋 Day Cheat Sheet — Window Ready</h2>
+  <div class="cheat-grid">
+    <div class="cheat-row">
+      <div class="cheat-race">R4 1:08</div>
+      <div class="cheat-bet">Exacta box 1-3-5 ($1) + Exacta box 1-3 ($2)</div>
+      <div class="cheat-amt">$10</div>
+    </div>
+    <div class="cheat-row">
+      <div class="cheat-race">R5 1:38</div>
+      <div class="cheat-bet">Tri box 3-6-9 ($1) + Exacta box 3-6 ($2) · thin pool, stay small</div>
+      <div class="cheat-amt">$10</div>
+    </div>
+    <div class="cheat-row key-row">
+      <div class="cheat-race">R6 2:08 🔑</div>
+      <div class="cheat-bet">Tri box 2-4-8 ($4) · SF wheel 4/2,8,5/2,8,5/2,8,5 ($1) · Tri wheel 4/2,8,5/2,8,5 ($1)</div>
+      <div class="cheat-amt">$45</div>
+    </div>
+    <div class="cheat-row">
+      <div class="cheat-race">R7 2:38</div>
+      <div class="cheat-bet">Tri box 3-4-5 ($2) + Exacta box 4-5 ($1)</div>
+      <div class="cheat-amt">$15</div>
+    </div>
+    <div class="cheat-row">
+      <div class="cheat-race">R8 3:09</div>
+      <div class="cheat-bet">Tri wheel 1/3,8/3,8 ($2) + Exacta box 1-3 ($3) + Exacta box 1-8 ($1)</div>
+      <div class="cheat-amt">$15</div>
+    </div>
+    <div class="cheat-row key-row">
+      <div class="cheat-race">R9 3:40 🔑</div>
+      <div class="cheat-bet">Tri box 1-4-7 ($3) · SF wheel 1/4,7,8/4,7,8/4,7,8 ($1)</div>
+      <div class="cheat-amt">$25</div>
+    </div>
+  </div>
+  <div class="total-row">
+    <div class="lbl">Total Day Budget</div>
+    <div class="amt">$120</div>
+  </div>
+</div>
+
+<div class="formula-ref">
+  <h4>Pool Strategy · Value Score Formula v2 · Exotics Only</h4>
+  <div class="formula-components">
+    <div class="fc"><span>Pool Scarcity ×0.50</span></div>
+    <div class="fc"><span>Implied Prob ×0.25</span></div>
+    <div class="fc"><span>Payout Multiplier ×0.15</span></div>
+    <div class="fc"><span>Trainer/Jockey ×0.10</span></div>
+  </div>
+  <p style="margin-top:8px; font-size:0.78rem;">Key races = graded stakes with max handle (R6 G3, R9 G2). No straight bets. No chalk on top. 58% of budget on the two key races. R5 maiden = thin pool, minimum action only.</p>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.race-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
